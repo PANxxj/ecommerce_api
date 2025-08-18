@@ -34,3 +34,6 @@ class UserResponse(BaseModel):
         json_encoders = {
             ObjectId: str  # ✅ Convert ObjectId to str in the output
         }
+class UserLoginRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(..., min_length=8, max_length=128)

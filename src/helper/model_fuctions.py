@@ -1,9 +1,9 @@
 from bson import ObjectId
-from typing import Any
+from functools import wraps
+from typing import Callable, Any
 from pydantic_core import core_schema
-from pydantic import GetJsonSchemaHandler
+from pydantic import GetJsonSchemaHandler,BaseModel
 from pydantic.json_schema import JsonSchemaValue
-
 
 class PyObjectId(ObjectId):
     @classmethod
@@ -21,3 +21,18 @@ class PyObjectId(ObjectId):
         cls, core_schema, handler: GetJsonSchemaHandler
     ) -> JsonSchemaValue:
         return {"type": "string"}
+
+
+def validate_cart_total(func: Callable) -> Callable:
+    """Decorator to validate cart totals before executing the main logic."""
+    @wraps(func)
+    def wrapper(self: BaseModel, *args: Any, **kwargs: Any) -> Any:
+        if self.total_price < 0:
+            raise ValueError("Total price cannot be negative.")
+        if self.total_quantity < 0:
+            raise ValueError("Total quantity cannot be negative.")
+        # You can add more custom validation logic here if needed
+        return func(self, *args, **kwargs)
+
+    return wrapper
+
