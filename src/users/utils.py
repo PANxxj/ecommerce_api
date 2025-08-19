@@ -2,6 +2,8 @@ from src.config import Config
 import jwt
 from datetime import datetime, timedelta
 from src.helper import model_fuctions
+import uuid
+
 
 def create_access_token(
     user_data: dict, expiry: timedelta = None, refresh: bool = False
@@ -9,7 +11,7 @@ def create_access_token(
     """Create JWT access token"""
     payload = {}
     payload["user"] = user_data
-    payload["jti"] = model_fuctions.PyObjectId
+    payload["jti"] = uuid.uuid4()
     payload["exp"] = (
         datetime.now() + expiry if expiry else datetime.now() + timedelta(days=30)
     )
@@ -17,6 +19,7 @@ def create_access_token(
 
     token = jwt.encode(payload, key=Config.JWT_SECRET, algorithm=Config.JWT_ALGORITHM)
     return token
+
 
 def decode_access_token(token: str) -> dict:
     """Decode JWT access token"""
@@ -30,6 +33,8 @@ def decode_access_token(token: str) -> dict:
         raise ValueError("Token has expired")
     except jwt.InvalidTokenError:
         raise ValueError("Invalid token")
+
+
 # src/core/logging_config.py - Professional Logging
 # import logging
 # import sys

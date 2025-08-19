@@ -16,6 +16,7 @@ import logging
 from typing import Optional, Dict, Any, List
 from fastapi import APIRouter, HTTPException, Depends, status
 from src.cart.models import Cart, CartItem
+from users.dependencies import AccessTokenBearer
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +28,10 @@ def get_cart_service() -> CartService:
     return CartService()
 
 
+def access_token_bearer() -> AccessTokenBearer:
+    return AccessTokenBearer()
+
+
 @cart_router.post(
     "/",
     response_model=CartResponseSchema,
@@ -35,7 +40,9 @@ def get_cart_service() -> CartService:
     description="Create a new cart for the user with the provided information",
 )
 async def create_cart(
-    cart_data: CartCreateSchema, cart_service: CartService = Depends(get_cart_service)
+    cart_data: CartCreateSchema,
+    cart_service: CartService = Depends(get_cart_service),
+    token_detail=Depends(access_token_bearer),
 ):
     try:
         return await cart_service.create_cart(cart_data)
@@ -147,7 +154,7 @@ async def get_cart_items(
 async def add_item_to_cart(
     cart_id: str,
     cart_item_data: CartItemCreateSchema,
-    cart_service: CartService = Depends(get_cart_service)
+    cart_service: CartService = Depends(get_cart_service),
 ):
     try:
         return await cart_service.add_item_to_cart(cart_id, cart_item_data)
@@ -159,7 +166,8 @@ async def add_item_to_cart(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to add item to cart",
         )
-        
+
+
 @cart_router.delete(
     "/cart-items/{cart_id}/{item_id}",
     response_model=CartResponseSchema,
@@ -167,9 +175,7 @@ async def add_item_to_cart(
     description="Remove an item from the cart with the provided ID",
 )
 async def remove_item_from_cart(
-    cart_id: str,
-    item_id: str,
-    cart_service: CartService = Depends(get_cart_service)
+    cart_id: str, item_id: str, cart_service: CartService = Depends(get_cart_service)
 ):
     try:
         return await cart_service.remove_item_from_cart(cart_id, item_id)
@@ -181,7 +187,8 @@ async def remove_item_from_cart(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to remove item from cart",
         )
-        
+
+
 @cart_router.put(
     "/cart-items/{cart_id}/{item_id}",
     response_model=CartResponseSchema,
@@ -190,12 +197,14 @@ async def remove_item_from_cart(
 )
 async def update_cart_item(
     cart_id: str,
-    item_id:str,
+    item_id: str,
     cart_item_update_data: CartItemUpdateSchema,
-    cart_service: CartService = Depends(get_cart_service)
+    cart_service: CartService = Depends(get_cart_service),
 ):
     try:
-        return await cart_service.update_cart_item(cart_id, item_id, cart_item_update_data)
+        return await cart_service.update_cart_item(
+            cart_id, item_id, cart_item_update_data
+        )
     except NotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except Exception as e:
