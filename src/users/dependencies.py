@@ -8,13 +8,16 @@ from typing import List, Any
 
 
 class TokenBearer(HTTPBearer):
-    def __int__(self, auto_error=True):
+    def __init__(self, auto_error=True):
         super().__init__(auto_error=auto_error)
 
     async def __call__(self, request: Request) -> HTTPAuthorizationCredentials | None:
         creds = await super().__call__(request)
+        # print(creds.scheme)
+        # print(creds.credentials)
         token = creds.credentials
-        # token_data = decode_access_token(token)
+        token_data = decode_access_token(token)
+        print("token", token_data)
         if not self.token_valid(token):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -23,7 +26,7 @@ class TokenBearer(HTTPBearer):
                     "resolution": "please get new token",
                 },
             )
-        if await token_in_blacklist(token["jti"]):
+        if await token_in_blacklist(token_data["jti"]):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={
@@ -31,6 +34,8 @@ class TokenBearer(HTTPBearer):
                     "resolution": "please get new token",
                 },
             )
+        self.verify_token_data(token_data)
+        return token_data
 
     def token_valid(self, token: str) -> bool:
         token_data = decode_access_token(token)
@@ -38,7 +43,7 @@ class TokenBearer(HTTPBearer):
             return False
         return True
 
-    def varify_token_data(self, token: str) -> None:
+    def verify_token_data(self, token: str) -> None:
         raise NotImplementedError("Please override it in child classes")
 
 

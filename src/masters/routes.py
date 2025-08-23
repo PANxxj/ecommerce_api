@@ -43,7 +43,7 @@ async def create_category(
         return await category_service.create_category(category_data)
     except DuplicateError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
-    except DatabaseError as e:
+    except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
         )
@@ -157,14 +157,14 @@ async def get_sub_category_by_id(
         return await sub_category_service.get_sub_category_by_id(sub_category_id)
     except NotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
-    except DatabaseError as e:
+    except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
         )
 
 
 @masters_router.put(
-    "/ubcategory/{sub_category_id}",
+    "/subcategory/{sub_category_id}",
     response_model=SubCategorySchema,
     tags=["sub-categories"],
 )
@@ -210,7 +210,7 @@ async def delete_sub_category(
 
 
 @masters_router.get(
-    "/subcategory/{category_id}",
+    "/sub-category/{category_id}",
     response_model=List[SubCategorySchema],
     status_code=status.HTTP_200_OK,
     tags=["sub-categories"],
@@ -221,9 +221,24 @@ async def get_subcategories_by_category_id(
 ):
     """Get all sub-categories by category id"""
     try:
-        return await sub_category_service.get_subcategories_by_category_id(category_id)
+        return await sub_category_service.get_sub_category_by_id(category_id)
     except NotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+    except DatabaseError as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
+        )
+
+
+@masters_router.get(
+    "/subcategory/", response_model=List[SubCategorySchema], tags=["categories"]
+)
+async def get_all_categories(
+    sub_category_service: SubCategoryService = Depends(get_sub_category_service),
+):
+    """Get all categories"""
+    try:
+        return await sub_category_service.get_all_subcategories()
     except DatabaseError as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)

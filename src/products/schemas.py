@@ -1,7 +1,8 @@
 from pydantic import BaseModel,Field
 from typing import List,Optional,Dict,Any
 from datetime import datetime
-
+from bson import ObjectId
+from src.helper.model_fuctions import PyObjectId
         
 class ProductResponseSchema(BaseModel):
     id:str
@@ -21,7 +22,7 @@ class ProductImageResponseSchema(BaseModel):
     updated_at: datetime 
     
 class ProductVariantResponseSchema(BaseModel):
-    id : str
+    id : PyObjectId
     product_id: str = Field(..., alias="product_id")
     variant_name: str = Field(..., min_length=3, max_length=100)
     price: float = Field(..., gt=0)
@@ -34,6 +35,13 @@ class ProductVariantResponseSchema(BaseModel):
     attributes: Optional[Dict[str, Any]] = None  
     created_at: datetime 
     updated_at: datetime 
+    
+    class Config:
+        populate_by_name = True
+        json_encoders = {
+            ObjectId: str  # ✅ Convert ObjectId to str in the output
+        }
+    
     
     
 class ProductCreateSchema(BaseModel):

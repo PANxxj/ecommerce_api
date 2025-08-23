@@ -21,13 +21,15 @@ class Cart(base_models.CreationBaseModel):
     total_price: float = Field(default=0.0, ge=0.0)
     total_quantity: int = Field(default=0.0, ge=0.0)
 
+    # @model_fuctions.validate_cart_total
     def recalculate_totals(self):
-        """Recalculate the total price and total quantity of the cart."""
+        print("Recalculating totals...")  # Debug line
         self.total_price = sum(item.item_total_price() for item in self.items)
         self.total_quantity = sum(item.quantity for item in self.items)
+        print(f"Total Price: {self.total_price}, Total Quantity: {self.total_quantity}")
 
-    @model_fuctions.validate_cart_total  # Apply the decorator
-    def validate_cart(self):
-        if not self.items:
-            raise ValueError("Cart must contain at least one item.")
-        return self
+      # Apply the decorator
+    # def validate_cart(self):
+    #     if not self.items:
+    #         raise ValueError("Cart must contain at least one item.")
+    #     return self

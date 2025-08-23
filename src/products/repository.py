@@ -26,7 +26,8 @@ class ProductRepository:
         """Create a new product"""
         try:
             now = datetime.utcnow()
-            product_data.update({"created_at": now, "updated_at": now})
+            product_data  = Product(**product_data).model_dump()
+            # product_data.update({"created_at": now, "updated_at": now})
             result = await self.collection.insert_one(product_data)
             product_data["_id"] = result.inserted_id
             print(f"Product created with ID: {result.inserted_id}")
@@ -115,17 +116,20 @@ class ProductRepository:
         try:
             if not model_fuctions.PyObjectId.is_valid(category_id):
                 raise ValidationError(f"Invalid category ID: {category_id}")
+            prods= await self.collection.count_documents({})
+            print('prods',prods)
             cursor = (
                 self.collection.find(
                     {
-                        "category_ids": model_fuctions.PyObjectId(category_id),
-                        "is_active": True,
+                        "category_ids": category_id,
+                        # "is_active": True,
                     }
                 )
                 .skip(skip)
                 .limit(limit)
             )
             products = await cursor.to_list(length=limit)
+            print("products",products)
             return [Product(**prod) for prod in products]
         except Exception as e:
             print(f"Error retrieving products by category: {str(e)}")
@@ -141,8 +145,8 @@ class ProductRepository:
             cursor = (
                 self.collection.find(
                     {
-                        "sub_category_ids": model_fuctions.PyObjectId(subcategory_id),
-                        "is_active": True,
+                        "sub_category_ids": subcategory_id,
+                        # "is_active": True,
                     }
                 )
                 .skip(skip)
@@ -196,15 +200,18 @@ class ProductVariantRepository:
 
     async def create_product_variant(
         self, variant_data: Dict[str, Any]
-    ) -> ProductVariant:
+    ) :
         """Create a new product variant"""
         try:
             now = datetime.utcnow()
-            variant_data.update({"created_at": now, "updated_at": now})
+            # variant_data.update({"created_at": now, "updated_at": now})
+            # variant_data = variant_data
+            variant_data = ProductVariant(**variant_data).model_dump()
             result = await self.collection.insert_one(variant_data)
             variant_data["_id"] = result.inserted_id
             print(f"Product variant created with ID: {result.inserted_id}")
-            return ProductVariant(**variant_data)
+            return variant_data
+            # return ProductVariant(**variant_data)
         except DuplicateError:
             print(
                 f"Attempt to create duplicate product variant for product ID: {variant_data.get('product_id')}"
@@ -284,7 +291,7 @@ class ProductVariantRepository:
             cursor = (
                 self.collection.find(
                     {
-                        "product_id": model_fuctions.PyObjectId(product_id),
+                        "product_id": product_id,
                         "is_active": True,
                     }
                 )

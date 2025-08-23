@@ -37,7 +37,7 @@ class OrderStatusHistory(base_models.CreationBaseModel):
 
     status: OrderStatus
     updated_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_by: model_fuctions.PyObjectId = Field(..., alias="updated_by")
+    updated_by: model_fuctions.PyObjectId = Field(None,alias="updated_by")
 
 
 class Order(base_models.CreationBaseModel):
@@ -83,7 +83,7 @@ class PaymentMethod(str, Enum):
     BANK_TRANSFER = "bank_transfer"
 
 
-class Payment(base_models.CreationBaseModel):
+class OrderPayment(base_models.CreationBaseModel):
     """Payment model representing a payment for an order."""
 
     order_id: model_fuctions.PyObjectId = Field(..., alias="order_id")

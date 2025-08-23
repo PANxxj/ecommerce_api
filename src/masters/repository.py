@@ -76,7 +76,7 @@ class CategoryRepository:
         try:
             update_data["updated_at"] = datetime.utcnow()
             result = await self.collection.update_one(
-                {"_id": category_id}, {"$set": update_data}
+                {"_id": model_fuctions.PyObjectId(category_id)}, {"$set": update_data}
             )
             if result.modified_count == 0:
                 print(f"No changes made to category with ID {category_id}")

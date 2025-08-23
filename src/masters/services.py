@@ -86,7 +86,7 @@ class SubCategoryService:
         """Create a new sub-category"""
         try:
             sub_category = sub_category_data.model_dump()
-            created_sub_category = await self.repository.create_sub_category(sub_category)
+            created_sub_category = await self.repository.create_subcategory(sub_category)
             return SubCategorySchema(**created_sub_category.model_dump())
         except DuplicateError as e:
             self.logger.warning(f"Duplicate sub-category creation attempt: {str(e)}")
@@ -124,7 +124,7 @@ class SubCategoryService:
     async def delete_sub_category(self, sub_category_id: str) -> bool:
         """Delete sub-category by id"""
         try:
-            result = await self.repository.delete_sub_category(sub_category_id)
+            result = await self.repository.delete_subcategory(sub_category_id)
             if not result:
                 raise NotFoundError(f"Sub-category with id {sub_category_id} not found")
             return True
@@ -134,3 +134,12 @@ class SubCategoryService:
         except Exception as e:  
             self.logger.error(f"Error deleting sub-category: {str(e)}")
             raise DatabaseError(f"Failed to delete sub-category: {str(e)}")
+        
+    async def get_all_subcategories(self) -> List[SubCategorySchema]:
+        """Get all categories"""
+        try:
+            categories = await self.repository.get_all_subcategories()
+            return [SubCategorySchema(**category.model_dump()) for category in categories]
+        except Exception as e:
+            self.logger.error(f"Error retrieving categories: {str(e)}")
+            raise DatabaseError(f"Failed to retrieve categories: {str(e)}")

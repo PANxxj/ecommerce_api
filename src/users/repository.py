@@ -40,7 +40,7 @@ class UserRepository:
         """Create a new user"""
         try:
             now = datetime.utcnow()
-            user_data.update({"created_at": now, "updated_at": now})
+            # user_data.update({"created_at": now, "updated_at": now})
             result = await self.collection.insert_one(user_data)
             user_data["_id"] = result.inserted_id
             logger.info(f"User created with ID: {result.inserted_id}")
@@ -59,7 +59,7 @@ class UserRepository:
         try:
             if not ObjectId.is_valid(user_id):
                 return None
-            user_data = await self.collection.find_one({"_id": user_id})
+            user_data = await self.collection.find_one({"_id": ObjectId(user_id)})
             return User(**user_data) if user_data else None
         except Exception as e:
             logger.error(f"Error retrieving user by ID {user_id}: {str(e)}")
@@ -70,6 +70,7 @@ class UserRepository:
 
         try:
             user_data = await self.collection.find_one({"email": email})
+            print("user_Data",user_data)
             return User(**user_data) if user_data else None
         except Exception as e:
             logger.error(f"Error retrieving user by emil {email}: {str(e)}")

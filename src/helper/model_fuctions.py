@@ -10,11 +10,20 @@ class PyObjectId(ObjectId):
     def __get_pydantic_core_schema__(cls, _source_type, _handler) -> core_schema.CoreSchema:
         return core_schema.no_info_plain_validator_function(cls.validate)
 
+    # @classmethod
+    # def validate(cls, v: Any) -> ObjectId:
+    #     if not ObjectId.is_valid(v):
+    #         raise ValueError("Invalid ObjectId")
+    #     return ObjectId(v)
+    
+    
     @classmethod
-    def validate(cls, v: Any) -> ObjectId:
-        if not ObjectId.is_valid(v):
-            raise ValueError("Invalid ObjectId")
-        return ObjectId(v)
+    def validate(cls, value):
+        if isinstance(value, ObjectId):
+            return str(value)
+        if isinstance(value, str) and ObjectId.is_valid(value):
+            return value
+        raise ValueError("Invalid ObjectId format")
 
     @classmethod
     def __get_pydantic_json_schema__(

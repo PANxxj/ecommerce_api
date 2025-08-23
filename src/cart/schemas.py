@@ -13,7 +13,7 @@ class CartItemCreateSchema(BaseModel):
 
 
 class CartCreateSchema(BaseModel):
-    user_id: model_fuctions.PyObjectId = Field(..., alias="user_id")
+    user_id: Optional[model_fuctions.PyObjectId] = None
     items: List[CartItemCreateSchema] = Field(default_factory=list)
 
 
@@ -29,7 +29,8 @@ class CartItemUpdateSchema(BaseModel):
 
 
 class CartItemResponseSchema(BaseModel):
-    id: model_fuctions.PyObjectId = Field(..., alias="_id")
+    # id: model_fuctions.PyObjectId = Field(..., alias="_id")
+    id: model_fuctions.PyObjectId 
     product_id: model_fuctions.PyObjectId
     quantity: int
     product_variant_id: Optional[str]
@@ -38,7 +39,8 @@ class CartItemResponseSchema(BaseModel):
 
 
 class CartResponseSchema(BaseModel):
-    id: model_fuctions.PyObjectId = Field(..., alias="_id")
+    # id: model_fuctions.PyObjectId = Field(..., alias="_id")
+    id: model_fuctions.PyObjectId 
     user_id: model_fuctions.PyObjectId
     items: List[CartItemResponseSchema]
     total_price: float = Field(default=0.0, ge=0.0)

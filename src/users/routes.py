@@ -37,20 +37,20 @@ async def create_user(
     user_request: UserCreationRequest,
     user_service: UserService = Depends(get_user_service),
 ):
-    try:
-        return await user_service.create_user(user_request)
-    except DuplicateError as e:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
-    except ValidationError as e:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
-        )
-    except Exception as e:
-        logger.error(f"Unexpected error creating user: {str(e)}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Internal server error",
-        )
+    return await user_service.create_user(user_request)
+    # try:
+    # except DuplicateError as e:
+    #     raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
+    # except ValidationError as e:
+    #     raise HTTPException(
+    #         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
+    #     )
+    # except Exception as e:
+    #     logger.error(f"Unexpected error creating user: {str(e)}")
+    #     raise HTTPException(
+    #         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    #         detail="Internal server error",
+    #     )
 
 
 @user_router.get(
@@ -108,7 +108,7 @@ async def update_user(
     user_service: UserService = Depends(get_user_service),
 ):
     try:
-        return user_service.update_user(user_id, updated_data)
+        return await user_service.update_user(user_id, updated_data)
     except NotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except ValidationError as e:
@@ -167,7 +167,7 @@ async def login_user(
     return JSONResponse(
         content={
             "message": "login successfull",
-            "access_toke": access_token,
+            "access_token": access_token,
             "refresh_token": refresh_token,
             "user": {"id": str(user.id), "email": user.email},
         }

@@ -5,10 +5,14 @@ from src.users.routes import user_router
 from src.cart.routes import cart_router
 from src.masters.routes import masters_router
 from src.products.routes import product_router
+from src.logging_config import setup_logging
+import logging
 
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
+    setup_logging()
+    logging.info("🛒 Starting up Ecommerce Platform")
     print("🛒 Starting up Ecommerce Platform")
     await connect_to_mongodb()
     yield

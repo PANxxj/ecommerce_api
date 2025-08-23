@@ -39,7 +39,10 @@ class CartRepository:
         """Create a new cart"""
         try:
             now = datetime.utcnow()
-            cart_data.update({"created_at": now, "updated_at": now})
+            # cart_data.update({"created_at": now, "updated_at": now})
+            cart_data = Cart(**cart_data)
+            cart_data.recalculate_totals()
+            cart_data = cart_data.model_dump()
             result = await self.collection.insert_one(cart_data)
             cart_data["_id"] = result.inserted_id
             logger.info(f"Cart created with ID: {result.inserted_id}")
@@ -56,6 +59,8 @@ class CartRepository:
     async def get_active_cart_by_user_id(self, user_id: str) -> Optional[Cart]:
         """Get active cart by user id"""
         try:
+            if not PyObjectId.validate(user_id):
+                return None
             cart_data = await self.collection.find_one(
                 {"user_id": PyObjectId(user_id), "is_active": True}
             )

@@ -16,7 +16,7 @@ import logging
 from typing import Optional, Dict, Any, List
 from fastapi import APIRouter, HTTPException, Depends, status
 from src.cart.models import Cart, CartItem
-from users.dependencies import AccessTokenBearer
+from src.users.dependencies import AccessTokenBearer
 
 logger = logging.getLogger(__name__)
 
@@ -42,9 +42,11 @@ def access_token_bearer() -> AccessTokenBearer:
 async def create_cart(
     cart_data: CartCreateSchema,
     cart_service: CartService = Depends(get_cart_service),
-    token_detail=Depends(access_token_bearer),
+    token_detail: AccessTokenBearer = Depends(AccessTokenBearer()),
 ):
     try:
+        # print("token", token_detail)
+        cart_data.user_id = token_detail.get("user")["user_id"]
         return await cart_service.create_cart(cart_data)
     except DuplicateError as e:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(e))
@@ -57,15 +59,16 @@ async def create_cart(
 
 
 @cart_router.get(
-    "/{user_id}",
+    "/",
     response_model=CartResponseSchema,
     summary="Get cart by user ID",
     description="Retrieve the active cart for a user by their unique identifier",
 )
 async def get_cart_by_user_id(
-    user_id: str, cart_service: CartService = Depends(get_cart_service)
+    user_id: str, cart_service: CartService = Depends(get_cart_service),token_detail: AccessTokenBearer = Depends(AccessTokenBearer())
 ):
-    try:
+    try:   
+        user_id = token_detail.get("user")["user_id"]
         return await cart_service.get_cart_by_user_id(user_id)
     except NotFoundError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))

@@ -9,7 +9,9 @@ from typing import Dict, Any, Optional, List
 import logging
 from src.users.schemas import UserCreationRequest, UserUpdateRequest, UserResponse
 from passlib.context import CryptContext
-
+from fastapi.exceptions import HTTPException
+from fastapi import status
+from src.users.models import User
 
 class UserService:
     def __init__(self):
@@ -20,7 +22,13 @@ class UserService:
     async def create_user(self, user_request: UserCreationRequest) -> UserResponse:
         """Create a new user"""
         try:
+            if await self.repository.get_by_email(user_request.email):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="User with this email already exists.",
+                ) 
             hashed_password = self.pwd_context.hash(user_request.password)
+            user_request = User(**user_request)
             user_data = user_request.model_dump()
             user_data["hash_password"] = hashed_password
             user = await self.repository.create_user(user_data)

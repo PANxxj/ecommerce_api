@@ -13,8 +13,8 @@ class ProductService:
     async def create_product(self,product_data:ProductCreateSchema)->ProductResponseSchema:
         """ create product schema"""
         try:
-            product = await self.repository.create_product(product_data.model_dump)
-            return ProductResponseSchema(**product)
+            product = await self.repository.create_product(product_data.model_dump())
+            return ProductResponseSchema(**product.model_dump())
         except Exception as e:
             print(f"Error in create product service : {e}")
             raise

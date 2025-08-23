@@ -11,7 +11,7 @@ def create_access_token(
     """Create JWT access token"""
     payload = {}
     payload["user"] = user_data
-    payload["jti"] = uuid.uuid4()
+    payload["jti"] = str(uuid.uuid4())
     payload["exp"] = (
         datetime.now() + expiry if expiry else datetime.now() + timedelta(days=30)
     )
