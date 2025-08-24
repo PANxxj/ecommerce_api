@@ -5,6 +5,8 @@ from src.users.routes import user_router
 from src.cart.routes import cart_router
 from src.masters.routes import masters_router
 from src.products.routes import product_router
+from src.orders.routes import order_router
+from src.payments.routes import payment_router
 from src.logging_config import setup_logging
 import logging
 
@@ -50,4 +52,16 @@ app.include_router(
     product_router,
     prefix=f'/api/{version}/products',
     # tags=['products',"products variants"]
+)
+
+app.include_router(
+    order_router,
+    prefix=f'/api/{version}/orders',
+    tags=['orders']
+)
+
+app.include_router(
+    payment_router,
+    prefix=f'/api/{version}/payments',
+    tags=['payments']
 )
